@@ -18,7 +18,7 @@ This document records verified integration behavior and explicit unknowns before
 - OpenAI currently offers commercial SIWC access to selected partners. A published OAuth client must be reviewed before unrelated customers can sign in. Source: https://developers.openai.com/siwc/request-client-id
 - Current SIWC plan-usage terms require that persistent tokens stay local under the user's control, requests originate from a user-controlled runtime, and users can use their ChatGPT plan through the app without paying us or upgrading. This directly affects our paid-product design. Source: https://openai.com/policies/sign-in-with-chatgpt-terms/
 - The Codex app-server OAuth integration requires token renewal and process restart; a model list is not proof of entitlement. Check for a completed inference turn. Source: https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server
-- On this development machine, `codex-cli 0.163.0` is installed and `codex login status` reports ChatGPT login. This enables a local integration spike, **not** a claim that we can offer the plan to paying customers. Commercial access and pricing terms remain a blocker for public plan onboarding.
+- On this development machine, `codex-cli 0.163.0` is installed and `codex login status` reports ChatGPT login. A local `codex exec` job completed in an isolated temporary working directory with a read-only sandbox, returned schema-valid JSON, and produced a rendered 24-second Reel. This proves a local generation path, **not** a claim that we can offer the plan to paying customers. Commercial access and pricing terms remain a blocker for public plan onboarding.
 
 ## Instagram
 
@@ -42,7 +42,7 @@ Supabase Auth/Postgres is a candidate for the first release. Its SSR helper is c
 ## Implementation gates
 
 1. Build and test the provider-neutral schema and one high-quality Reel composition without relying on external credentials.
-2. Prove a Codex local text job under a customer-owned plan and confirm where credentials and job data reside.
+2. Prove a Codex local text job under a customer-owned plan and confirm where credentials and job data reside. **Local job passed on the development account; credential boundary and unrelated customer test remain.**
 3. Install Claude Code only from Anthropic's official source, use a dedicated local configuration, and prove a subscription-billed structured-output job. Do not use `--bare` or silently fall back to API billing.
 4. Test two separate accounts against database policies, storage access, job ownership, and companion pairing before inviting users.
 5. Test Instagram publishing and metrics on an eligible test account before submitting for the access needed by unrelated customers.
