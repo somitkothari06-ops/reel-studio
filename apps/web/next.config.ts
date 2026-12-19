@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  ...(process.env.GITHUB_PAGES === "true"
+    ? { output: "export" as const, basePath: "/reel-studio", trailingSlash: true }
+    : {}),
+  cacheComponents: process.env.GITHUB_PAGES !== "true",
+  partialPrefetching: process.env.GITHUB_PAGES !== "true",
   turbopack: {
     rules: {
       "*.css": {

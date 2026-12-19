@@ -54,4 +54,4 @@ Supabase Auth/Postgres is a candidate for the first release. Its SSR helper is c
 - No Claude Code installation or authenticated Claude test account on this machine.
 - No approved commercial SIWC client for Codex plan use in this product.
 - No Meta developer app/test Instagram professional account connected to this project.
-- No new hosted database/deployment project provisioned for Reel Studio yet; the existing Supabase project belongs to another context and must not be reused without review.
+- A dedicated Supabase project is active and its project ownership policies passed a two-user test. GitHub Pages deployment is configured; public URL and hosted browser behavior still require verification.

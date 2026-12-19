@@ -10,6 +10,8 @@ import {
   type Story,
 } from "@/lib/story";
 import { Reel } from "@/remotion/Reel";
+import { CloudProjects } from "./CloudProjects";
+import { CompanionControls } from "./CompanionControls";
 
 const STORAGE_KEY = "reel-studio-draft-v1";
 
@@ -94,8 +96,8 @@ export default function Home() {
         <div className="sidebar-bottom">
           <span className="status-pulse" />
           <div>
-            <strong>Local prototype</strong>
-            <span>Your draft stays in this browser</span>
+            <strong>Early access</strong>
+            <span>Save to your account when ready</span>
           </div>
         </div>
       </aside>
@@ -138,6 +140,22 @@ export default function Home() {
             cut.
           </p>
         </section>
+        <div className="cloud-wrap">
+          <CloudProjects
+            story={story}
+            onLoad={(loaded) => {
+              setStory(loaded);
+              setActiveScene(0);
+            }}
+          />
+          <CompanionControls
+            story={story}
+            onGenerated={(generated) => {
+              setStory(generated);
+              setActiveScene(0);
+            }}
+          />
+        </div>
         <div className="studio-grid">
           <section className="editor-panel" aria-label="Story editor">
             <div className="panel-title">
@@ -325,11 +343,10 @@ export default function Home() {
               <span className="preview-duration">{duration / FPS}s total</span>
             </div>
             <div className="prototype-note">
-              <strong>Next: connected AI + MP4 export</strong>
+              <strong>From idea to MP4</strong>
               <p>
-                This first slice proves the shared story format and video
-                composition. The command-line renderer makes a real MP4 from
-                exported JSON.
+                Connect the local companion above to generate with your Codex
+                plan and download a rendered MP4. More media styles are coming.
               </p>
             </div>
           </aside>

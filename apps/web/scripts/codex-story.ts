@@ -79,7 +79,12 @@ async function runCodex(brief: string, workdir: string): Promise<void> {
 }
 
 async function main() {
-  const [brief, destination] = process.argv.slice(2);
+  const [briefArgument, destination] = process.argv.slice(2);
+  let brief = briefArgument;
+  if (briefArgument === "-") {
+    brief = "";
+    for await (const chunk of process.stdin) brief += chunk.toString();
+  }
   if (!brief || !destination || brief.length > MAX_BRIEF_LENGTH) {
     throw new Error(
       `Usage: npm run codex:story -- "<brief up to ${MAX_BRIEF_LENGTH} characters>" <story.json>`,

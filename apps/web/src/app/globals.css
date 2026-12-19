@@ -513,7 +513,227 @@ button {
   margin-left: 20px;
   font-size: 17px;
 }
+.cloud-wrap {
+  padding: 0 44px 24px;
+  max-width: 1500px;
+  display: grid;
+  gap: 14px;
+}
+.cloud-panel,
+.companion-panel {
+  background: #fff;
+  border: 1px solid #eae8e6;
+  border-radius: 11px;
+  padding: 22px 25px;
+  box-shadow: 0 5px 18px #23232905;
+}
+.cloud-heading,
+.cloud-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.cloud-heading h2 {
+  margin: 7px 0 0;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.cloud-panel p {
+  color: #8d8d98;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.text-button {
+  border: 0;
+  background: none;
+  color: #a27065;
+  font-size: 11px;
+  font-weight: 700;
+}
+.cloud-toolbar {
+  margin-top: 18px;
+  font-size: 11px;
+  color: #8d8d98;
+}
+.cloud-toolbar strong {
+  color: #3b3b42;
+}
+.cloud-toolbar > div {
+  display: flex;
+  gap: 8px;
+}
+.project-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 17px;
+}
+.project-card {
+  min-width: 180px;
+  max-width: 280px;
+  flex: 1;
+  background: #faf9f8;
+  border: 1px solid #eae8e6;
+  border-radius: 7px;
+  padding: 12px;
+  text-align: left;
+}
+.project-card.selected {
+  border-color: #f19a8c;
+  background: #fff8f5;
+}
+.project-card strong,
+.project-card span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-card strong {
+  font-size: 11px;
+}
+.project-card span {
+  color: #9b9ca5;
+  margin-top: 5px;
+  font-size: 10px;
+}
+.auth-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(260px, 340px);
+  gap: 22px;
+  align-items: center;
+  margin-top: 18px;
+}
+.auth-row strong {
+  font-size: 12px;
+}
+.auth-row p {
+  max-width: 430px;
+}
+.auth-row form {
+  display: grid;
+  gap: 8px;
+}
+.auth-row input {
+  height: 35px;
+  width: 100%;
+  border: 1px solid #e9e8e7;
+  border-radius: 6px;
+  padding: 0 10px;
+  font-size: 11px;
+  outline: none;
+}
+.auth-row input:focus {
+  border-color: #ed9f92;
+}
+.auth-row .primary-button {
+  width: 100%;
+}
+.auth-modes {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 3px;
+}
+.auth-modes button {
+  flex: 1;
+  border: 0;
+  border-bottom: 2px solid #ebe9e7;
+  background: none;
+  padding: 8px;
+  color: #9b9ca5;
+  font-size: 11px;
+  font-weight: 700;
+}
+.auth-modes button.selected {
+  color: #28282f;
+  border-color: #f47865;
+}
+.cloud-message {
+  margin-bottom: 0;
+  color: #a27065 !important;
+}
+.connection-pill {
+  color: #a27065;
+  background: #fff1eb;
+  padding: 8px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.connection-pill.connected {
+  color: #27775b;
+  background: #e9f6ee;
+}
+.pair-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  margin-top: 14px;
+}
+.pair-controls p {
+  max-width: 570px;
+  margin: 0;
+  color: #8d8d98;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.pair-controls code {
+  color: #404047;
+  background: #f5f3f1;
+  border-radius: 3px;
+  padding: 2px 4px;
+}
+.pair-controls > div {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  max-width: 420px;
+}
+.pair-controls input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #e9e8e7;
+  border-radius: 6px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+.creation-controls {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) auto;
+  gap: 20px;
+  align-items: end;
+  margin-top: 16px;
+}
+.creation-controls label {
+  color: #999aa3;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+.creation-controls textarea {
+  width: 100%;
+  display: block;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #e9e8e7;
+  border-radius: 6px;
+  resize: vertical;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #34343b;
+}
+.creation-controls > div {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 1px;
+}
 @media (max-width: 1100px) {
+  .cloud-wrap {
+    padding: 0 24px 24px;
+  }
   .studio-grid {
     grid-template-columns: 1fr 310px;
     padding: 0 24px 40px;
@@ -529,6 +749,24 @@ button {
   }
 }
 @media (max-width: 800px) {
+  .pair-controls,
+  .creation-controls {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .pair-controls > div {
+    max-width: none;
+  }
+  .cloud-wrap {
+    padding: 0 20px 20px;
+  }
+  .auth-row {
+    grid-template-columns: 1fr;
+  }
+  .cloud-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
   .sidebar {
     display: none;
   }
