@@ -9,13 +9,16 @@
     "lint": "eslint",
     "render": "tsx scripts/render.ts",
     "codex:story": "tsx scripts/codex-story.ts",
-    "companion": "tsx scripts/companion.ts"
+    "companion": "tsx scripts/cloud-companion.ts",
+    "companion:local": "tsx scripts/companion.ts"
   },
   "dependencies": {
+    "@inquirer/prompts": "7.10.1",
     "@remotion/bundler": "^4.0.550",
     "@remotion/player": "^4.0.550",
     "@remotion/renderer": "^4.0.550",
     "@supabase/supabase-js": "2.120.1",
+    "dotenv": "17.2.3",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",

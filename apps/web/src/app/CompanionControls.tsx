@@ -1,185 +1,126 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import { storySchema, type Story } from "@/lib/story";
+import { supabase } from "@/lib/supabase";
 
-const ENDPOINT = "http://127.0.0.1:8787";
-const STORAGE_KEY = "reel-studio-pairing-token";
+type Job = {
+  id: string;
+  kind: "generate" | "render";
+  status: "queued" | "running" | "succeeded" | "failed";
+  result_story: unknown;
+  result_path: string | null;
+  error_message: string | null;
+};
 
-export function CompanionControls({
-  story,
-  onGenerated,
-}: {
-  story: Story;
-  onGenerated: (story: Story) => void;
-}) {
-  const [token, setToken] = useState("");
-  const [paired, setPaired] = useState(false);
+export function CompanionControls({ story, onGenerated }: { story: Story; onGenerated: (story: Story) => void }) {
+  const [user, setUser] = useState<User | null>(null);
   const [brief, setBrief] = useState("");
-  const [busy, setBusy] = useState<"generate" | "render" | "pair" | null>(null);
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const generatedRef = useRef(onGenerated);
+  const completedRef = useRef<string | null>(null);
+
+  useEffect(() => { generatedRef.current = onGenerated; }, [onGenerated]);
 
   useEffect(() => {
-    const saved = sessionStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const timer = setTimeout(() => setToken(saved), 0);
-      return () => clearTimeout(timer);
-    }
+    if (!supabase) return;
+    const client = supabase;
+    void client.auth.getUser().then(({ data }) => setUser(data.user));
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      if (!session) setJobId(null);
+    });
+    return () => listener.subscription.unsubscribe();
   }, []);
 
-  async function request(path: string, input?: unknown): Promise<Response> {
-    const response = await fetch(`${ENDPOINT}${path}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token.trim()}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(input ?? {}),
-    });
-    if (!response.ok) {
-      const data = (await response.json().catch(() => ({}))) as {
-        error?: string;
-      };
-      throw new Error(data.error ?? `Request failed (${response.status})`);
-    }
-    return response;
-  }
+  useEffect(() => {
+    if (!supabase || !user || jobId) return;
+    const client = supabase;
+    void client.from("ai_jobs").select("id")
+      .in("status", ["queued", "running"])
+      .order("created_at", { ascending: false }).limit(1)
+      .then(({ data }) => { if (data?.[0]) setJobId(data[0].id); });
+  }, [user, jobId]);
 
-  async function pair() {
-    setBusy("pair");
-    setMessage("");
-    try {
-      await request("/pair");
-      sessionStorage.setItem(STORAGE_KEY, token.trim());
-      setPaired(true);
-      setMessage(
-        "Companion connected. Codex and rendering will run on this computer.",
-      );
-    } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Could not connect. Start the companion on this computer.",
-      );
-    } finally {
-      setBusy(null);
+  useEffect(() => {
+    if (!supabase || !user || !jobId) return;
+    const client = supabase;
+    let cancelled = false;
+    async function check() {
+      const { data, error } = await client.from("ai_jobs")
+        .select("id,kind,status,result_story,result_path,error_message")
+        .eq("id", jobId).single();
+      if (cancelled) return;
+      if (error) { setMessage(error.message); return; }
+      const job = data as Job;
+      if (job.status === "queued") { setMessage("Queued. Start the companion on your computer to run this job."); return; }
+      if (job.status === "running") { setMessage(job.kind === "generate" ? "Codex is writing your storyboard…" : "Rendering your MP4…"); return; }
+      if (completedRef.current === job.id) return;
+      completedRef.current = job.id;
+      if (job.status === "failed") {
+        setMessage(job.error_message ?? "Job failed. Check the companion terminal.");
+      } else if (job.kind === "generate") {
+        const parsed = storySchema.safeParse(job.result_story);
+        if (parsed.success) {
+          generatedRef.current(parsed.data);
+          setMessage("Story generated. Review it before rendering.");
+        } else setMessage("The runner returned an invalid story.");
+      } else if (job.result_path) {
+        const { data: video, error: downloadError } = await client.storage.from("renders").download(job.result_path);
+        if (downloadError || !video) setMessage(downloadError?.message ?? "Could not download the MP4.");
+        else {
+          const url = URL.createObjectURL(video);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "reel-studio.mp4";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 60_000);
+          setMessage("MP4 rendered and downloaded.");
+        }
+      }
+      setJobId(null);
     }
-  }
+    void check();
+    const timer = setInterval(() => { void check(); }, 2500);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [user, jobId]);
 
-  async function generate() {
-    setBusy("generate");
-    setMessage("Writing a storyboard with Codex…");
-    try {
-      const response = await request("/generate", { brief });
-      const result = storySchema.parse(await response.json());
-      onGenerated(result);
-      setMessage(
-        "Story generated. Review the copy and preview before rendering.",
-      );
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Generation failed");
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function render() {
+  async function submit(kind: "generate" | "render") {
+    if (!supabase || !user) return;
     const valid = storySchema.safeParse(story);
-    if (!valid.success) {
-      setMessage("Fix the story fields before rendering.");
-      return;
-    }
-    setBusy("render");
-    setMessage("Rendering a vertical MP4 on this computer…");
-    try {
-      const response = await request("/render", story);
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "reel-studio.mp4";
-      link.click();
-      URL.revokeObjectURL(url);
-      setMessage("MP4 rendered and downloaded.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Render failed");
-    } finally {
-      setBusy(null);
-    }
+    if (kind === "render" && !valid.success) { setMessage("Fix the story fields before rendering."); return; }
+    setBusy(true);
+    setMessage("Adding job to your account…");
+    const { data, error } = await supabase.from("ai_jobs").insert({
+      owner_id: user.id,
+      kind,
+      ...(kind === "generate" ? { brief: brief.trim() } : { story: valid.data }),
+    }).select("id").single();
+    setBusy(false);
+    if (error) setMessage(error.message);
+    else { completedRef.current = null; setJobId(data.id); setMessage("Queued. The companion will pick this up shortly."); }
   }
 
   return (
     <section className="companion-panel" aria-label="AI and video creation">
       <div className="cloud-heading">
-        <div>
-          <span className="eyebrow-small">CREATE WITH YOUR PLAN</span>
-          <h2>Codex + video rendering</h2>
-        </div>
-        <span
-          className={paired ? "connection-pill connected" : "connection-pill"}
-        >
-          {paired ? "Connected" : "Local companion required"}
-        </span>
+        <div><span className="eyebrow-small">CREATE WITH YOUR PLAN</span><h2>Codex + video rendering</h2></div>
+        <span className={user ? "connection-pill connected" : "connection-pill"}>{user ? "Account connected" : "Sign in first"}</span>
       </div>
-      {paired ? (
-        <div className="creation-controls">
-          <label>
-            WHAT SHOULD THIS REEL BE ABOUT?
-            <textarea
-              rows={3}
-              minLength={20}
-              maxLength={2000}
-              value={brief}
-              onChange={(event) => setBrief(event.target.value)}
-              placeholder="Describe your topic, audience, key points, and the action viewers should take."
-            />
-          </label>
-          <div>
-            <button
-              className="primary-button"
-              onClick={generate}
-              disabled={busy !== null || brief.trim().length < 20}
-            >
-              {busy === "generate" ? "Generating…" : "Generate with Codex"}
-            </button>
-            <button
-              className="ghost-button"
-              onClick={render}
-              disabled={busy !== null || !storySchema.safeParse(story).success}
-            >
-              {busy === "render" ? "Rendering…" : "Download MP4"}
-            </button>
-          </div>
+      <p>Sign in above, then run <code>npm run companion</code> in <code>apps/web</code> on your computer. Sign in to the same Reel Studio account there. Your Codex login stays on that computer.</p>
+      {user && <div className="creation-controls">
+        <label>WHAT SHOULD THIS REEL BE ABOUT?
+          <textarea rows={3} minLength={20} maxLength={2000} value={brief} onChange={(event) => setBrief(event.target.value)} placeholder="Describe your topic, audience, key points, and the action viewers should take." />
+        </label>
+        <div>
+          <button className="primary-button" onClick={() => void submit("generate")} disabled={busy || !!jobId || brief.trim().length < 20}>Generate with Codex</button>
+          <button className="ghost-button" onClick={() => void submit("render")} disabled={busy || !!jobId || !storySchema.safeParse(story).success}>Download MP4</button>
         </div>
-      ) : (
-        <div className="pair-controls">
-          <p>
-            Start the local companion with <code>npm run companion</code> in{" "}
-            <code>apps/web</code>. Paste the pairing code it prints. Your paid
-            AI login remains on this computer.
-          </p>
-          <div>
-            <input
-              aria-label="Companion pairing code"
-              value={token}
-              onChange={(event) => setToken(event.target.value)}
-              placeholder="Pairing code"
-            />
-            <button
-              className="primary-button"
-              disabled={busy !== null || token.trim().length < 20}
-              onClick={pair}
-            >
-              {busy === "pair" ? "Connecting…" : "Connect"}
-            </button>
-          </div>
-        </div>
-      )}
-      {message && (
-        <p className="cloud-message" role="status">
-          {message}
-        </p>
-      )}
+      </div>}
+      {message && <p className="cloud-message" role="status">{message}</p>}
     </section>
   );
 }

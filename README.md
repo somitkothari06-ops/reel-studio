@@ -4,7 +4,7 @@ An original, early-stage project for creating and publishing Instagram Reels wit
 
 ## Status
 
-Reel Studio is an early-access creation app. It supports email/password accounts, private cloud-saved projects, editable scenes, three color palettes, live preview, and JSON export. A paired local companion uses the customer's installed Codex CLI for storyboard generation and renders a 1080 × 1920 H.264 MP4 for browser download. The site is prepared for GitHub Pages hosting and uses a dedicated Supabase project for Auth and Postgres. This is **not yet the complete commercial product**: Claude, media uploads, narration, Instagram publishing, analytics, billing, and a signed companion installer are still to build.
+Reel Studio is an early-access creation app at [somitkothari06-ops.github.io/reel-studio](https://somitkothari06-ops.github.io/reel-studio/). It supports email/password accounts, private cloud-saved projects, editable scenes, three color palettes, live preview, and JSON export. A local companion uses the customer's installed Codex CLI for storyboard generation and renders a 1080 × 1920 H.264 MP4. The hosted site sends jobs through the customer's private Supabase workspace, so it works over HTTPS without connecting the browser directly to localhost. This is **not yet the complete commercial product**: Claude, media uploads, narration, Instagram publishing, analytics, billing, and a signed companion installer are still to build.
 
 - [Product and build plan](PLAN.md)
 - [Public product research](PRODUCT_RESEARCH.md)
@@ -12,16 +12,17 @@ Reel Studio is an early-access creation app. It supports email/password accounts
 
 ## Use the app
 
-The web app is deployed to GitHub Pages when its workflow passes. To use AI generation or MP4 export from your own Codex plan, install Node.js and the official Codex CLI, sign in to Codex on your own computer, and run from `apps/web`:
+Create an account on the website. To use AI generation or MP4 export from your own Codex plan, install Node.js and the official Codex CLI, sign in to Codex on your own computer, and run from `apps/web`:
 
 ```bash
 npm ci
+cp .env.example .env.local
 npm run companion
 ```
 
-The companion prints a one-time pairing code. Paste it into the website's **Codex + video rendering** panel. The pairing token stays in that browser session. The companion listens only on `127.0.0.1` and allows the local development site and this repository's GitHub Pages origin. It does not receive the Codex login token. Keep the terminal running while creating videos.
+Sign in to the same Reel Studio account in the companion's terminal prompt. The password prompt is masked. Keep the terminal running while creating videos. The companion polls only that account's jobs and uses the official Codex CLI on the same computer. It never receives or stores your ChatGPT password or Codex login token. Generated MP4 files are uploaded to a private bucket and downloaded by your signed-in browser.
 
-For local web development, run `npm run dev` in another terminal from `apps/web`, then open `http://localhost:3000`. Add the dedicated Supabase URL and publishable key to `apps/web/.env.local` using [`.env.example`](apps/web/.env.example) as the template. Never use a secret/service-role key in `NEXT_PUBLIC_` variables.
+For local web development, run `npm run dev` in another terminal from `apps/web`, then open `http://localhost:3000`. [`.env.example`](apps/web/.env.example) contains this product's public Supabase URL and publishable key. Never use a secret/service-role key in `NEXT_PUBLIC_` variables.
 
 To render a downloaded story directly from the terminal:
 
@@ -47,6 +48,7 @@ The script runs Codex in a temporary directory with a read-only sandbox, validat
 - Browser editing, scene selection, and draft recovery were exercised in the local app.
 - A Codex CLI job completed under the development machine's ChatGPT login, returned valid storyboard JSON, and its 24-second output rendered and was visually inspected.
 - The browser paired with the local companion, generated a storyboard through Codex, and downloaded a 28-second MP4. The file was probed and a frame inspected.
-- A dedicated Supabase project has `projects` table ownership policies. Two disposable authenticated users proved that the second user cannot read, update, or delete the first user's project; the test accounts were removed.
+- A dedicated Supabase project has private project and job policies, a private render bucket, and a hosted Auth redirect. Two disposable accounts proved project and job isolation.
+- A queued Codex job completed under the development machine's ChatGPT login; a queued render produced a 1.46 MB MP4 in private storage. A second account could not claim that job or download the MP4. Disposable accounts and the test video were removed.
 
 This project is independent and is not affiliated with Ripping, Anthropic, OpenAI, or Meta.

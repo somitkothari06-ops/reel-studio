@@ -345,8 +345,8 @@ export default function Home() {
             <div className="prototype-note">
               <strong>From idea to MP4</strong>
               <p>
-                Connect the local companion above to generate with your Codex
-                plan and download a rendered MP4. More media styles are coming.
+                Sign in and run the companion on your computer to generate with
+                your Codex plan and download a rendered MP4. More media styles are coming.
               </p>
             </div>
           </aside>
