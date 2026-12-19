@@ -17,6 +17,7 @@ type Job = {
 export function CompanionControls({ story, onGenerated }: { story: Story; onGenerated: (story: Story) => void }) {
   const [user, setUser] = useState<User | null>(null);
   const [brief, setBrief] = useState("");
+  const [provider, setProvider] = useState<"codex" | "claude">("codex");
   const [jobId, setJobId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -97,6 +98,7 @@ export function CompanionControls({ story, onGenerated }: { story: Story; onGene
     const { data, error } = await supabase.from("ai_jobs").insert({
       owner_id: user.id,
       kind,
+      provider,
       ...(kind === "generate" ? { brief: brief.trim() } : { story: valid.data }),
     }).select("id").single();
     setBusy(false);
@@ -107,16 +109,22 @@ export function CompanionControls({ story, onGenerated }: { story: Story; onGene
   return (
     <section className="companion-panel" aria-label="AI and video creation">
       <div className="cloud-heading">
-        <div><span className="eyebrow-small">CREATE WITH YOUR PLAN</span><h2>Codex + video rendering</h2></div>
+        <div><span className="eyebrow-small">CREATE WITH YOUR PLAN</span><h2>AI + video rendering</h2></div>
         <span className={user ? "connection-pill connected" : "connection-pill"}>{user ? "Account connected" : "Sign in first"}</span>
       </div>
-      <p>Sign in above, then run <code>npm run companion</code> in <code>apps/web</code> on your computer. Sign in to the same Reel Studio account there. Your Codex login stays on that computer.</p>
+      <p>Sign in above, then run <code>npm run companion</code> in <code>apps/web</code> on your computer. Sign in to the same Reel Studio account there. Your AI provider login stays on that computer.</p>
       {user && <div className="creation-controls">
+        <label>AI PROVIDER
+          <select value={provider} onChange={(event) => setProvider(event.target.value as "codex" | "claude")}>
+            <option value="codex">Codex (tested here)</option>
+            <option value="claude">Claude Code (requires your own login)</option>
+          </select>
+        </label>
         <label>WHAT SHOULD THIS REEL BE ABOUT?
           <textarea rows={3} minLength={20} maxLength={2000} value={brief} onChange={(event) => setBrief(event.target.value)} placeholder="Describe your topic, audience, key points, and the action viewers should take." />
         </label>
         <div>
-          <button className="primary-button" onClick={() => void submit("generate")} disabled={busy || !!jobId || brief.trim().length < 20}>Generate with Codex</button>
+          <button className="primary-button" onClick={() => void submit("generate")} disabled={busy || !!jobId || brief.trim().length < 20}>Generate with {provider === "codex" ? "Codex" : "Claude"}</button>
           <button className="ghost-button" onClick={() => void submit("render")} disabled={busy || !!jobId || !storySchema.safeParse(story).success}>Download MP4</button>
         </div>
       </div>}

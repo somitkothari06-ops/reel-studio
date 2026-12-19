@@ -10,7 +10,7 @@ This document records verified integration behavior and explicit unknowns before
 - The documented non-interactive path is `claude -p` with machine-readable JSON and optional JSON Schema output. A successful process exit is insufficient by itself: check `is_error` and the presence of `structured_output`. Source: https://code.claude.com/docs/en/headless
 - **Important trap:** `--bare` does not use the customer's Claude subscription login. It requires API billing. We must not use it for this connection. Without bare mode, customer hooks, project settings, and MCP servers may load automatically, so the worker needs a dedicated Claude configuration and a restricted working directory/tools. Source: https://code.claude.com/docs/en/headless
 - The `--tools ""` flag disables built-in tools; `--disallowedTools "mcp__*"` can deny MCP tools. We should use a text-only task with a fixed JSON schema for early AI steps, then let our own renderer handle media. Source: https://code.claude.com/docs/en/cli-reference
-- Live Claude integration is **not yet tested here**: `claude` is not installed on the current machine. Do not mark it working until an end-to-end job runs under a dedicated user login without API-key fallback.
+- The Claude queue adapter and schema validation are implemented and passed a mock CLI test. Live Claude integration is **not yet tested here**: `claude` is not installed on the current machine. Do not mark it working until an end-to-end job runs under a dedicated user login without API-key fallback.
 
 ### Codex / ChatGPT
 

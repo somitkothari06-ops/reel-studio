@@ -9,6 +9,7 @@
     "lint": "eslint",
     "render": "tsx scripts/render.ts",
     "codex:story": "tsx scripts/codex-story.ts",
+    "claude:story": "tsx scripts/claude-story.ts",
     "companion": "tsx scripts/cloud-companion.ts",
     "companion:local": "tsx scripts/companion.ts"
   },

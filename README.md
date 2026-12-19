@@ -4,7 +4,7 @@ An original, early-stage project for creating and publishing Instagram Reels wit
 
 ## Status
 
-Reel Studio is an early-access creation app at [somitkothari06-ops.github.io/reel-studio](https://somitkothari06-ops.github.io/reel-studio/). It supports email/password accounts, private cloud-saved projects, editable scenes, three color palettes, live preview, and JSON export. A local companion uses the customer's installed Codex CLI for storyboard generation and renders a 1080 × 1920 H.264 MP4. The hosted site sends jobs through the customer's private Supabase workspace, so it works over HTTPS without connecting the browser directly to localhost. This is **not yet the complete commercial product**: Claude, media uploads, narration, Instagram publishing, analytics, billing, and a signed companion installer are still to build.
+Reel Studio is an early-access creation app at [somitkothari06-ops.github.io/reel-studio](https://somitkothari06-ops.github.io/reel-studio/). It supports email/password accounts, private cloud-saved projects, editable scenes, three color palettes, live preview, and JSON export. A local companion uses the customer's installed Codex or Claude Code CLI for storyboard generation and renders a 1080 × 1920 H.264 MP4. The hosted site sends jobs through the customer's private Supabase workspace, so it works over HTTPS without connecting the browser directly to localhost. The Codex path passed a live integration test; the Claude path is implemented but cannot be tested against a paid Claude plan without a login. This is **not yet the complete commercial product**: media uploads, narration, Instagram publishing, analytics, billing, and a signed companion installer are still to build.
 
 - [Product and build plan](PLAN.md)
 - [Public product research](PRODUCT_RESEARCH.md)
@@ -12,7 +12,7 @@ Reel Studio is an early-access creation app at [somitkothari06-ops.github.io/ree
 
 ## Use the app
 
-Create an account on the website. To use AI generation or MP4 export from your own Codex plan, install Node.js and the official Codex CLI, sign in to Codex on your own computer, and run from `apps/web`:
+Create an account on the website. To use AI generation, install Node.js and the official Codex or Claude Code CLI, then sign in to that provider on your own computer. From `apps/web`, run:
 
 ```bash
 npm ci
@@ -20,7 +20,7 @@ cp .env.example .env.local
 npm run companion
 ```
 
-Sign in to the same Reel Studio account in the companion's terminal prompt. The password prompt is masked. Keep the terminal running while creating videos. The companion polls only that account's jobs and uses the official Codex CLI on the same computer. It never receives or stores your ChatGPT password or Codex login token. Generated MP4 files are uploaded to a private bucket and downloaded by your signed-in browser.
+Sign in to the same Reel Studio account in the companion's terminal prompt. The password prompt is masked. Keep the terminal running while creating videos. The companion polls only that account's jobs and uses the chosen official CLI on the same computer. It never receives or stores your provider password or login token. Generated MP4 files are uploaded to a private bucket and downloaded by your signed-in browser. The Claude adapter has only passed a mock CLI test; its real paid-plan behavior is unverified.
 
 For local web development, run `npm run dev` in another terminal from `apps/web`, then open `http://localhost:3000`. [`.env.example`](apps/web/.env.example) contains this product's public Supabase URL and publishable key. Never use a secret/service-role key in `NEXT_PUBLIC_` variables.
 

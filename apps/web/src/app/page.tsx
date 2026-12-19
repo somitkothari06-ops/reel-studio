@@ -346,7 +346,7 @@ export default function Home() {
               <strong>From idea to MP4</strong>
               <p>
                 Sign in and run the companion on your computer to generate with
-                your Codex plan and download a rendered MP4. More media styles are coming.
+                your chosen provider and download a rendered MP4. More media styles are coming.
               </p>
             </div>
           </aside>
