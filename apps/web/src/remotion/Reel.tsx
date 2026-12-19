@@ -24,6 +24,14 @@ function Scene({
 }) {
   const scene = story.scenes[sceneIndex];
   const palette = palettes[story.accent];
+  const bold = story.layout === "bold";
+  const minimal = story.layout === "minimal";
+  const background = bold ? palette.accent : minimal ? "#F9F6F0" : palette.deep;
+  const foreground = bold || minimal ? palette.deep : "#FFF9F3";
+  const secondary = bold || minimal ? palette.deep : "#F4E8DF";
+  const smallText = bold || minimal ? palette.deep : palette.soft;
+  const headlineSize = Math.max(72, (bold ? 132 : 118) - Math.floor(scene.headline.length / 24) * 10);
+  const detailSize = Math.max(32, 47 - Math.floor(scene.detail.length / 50) * 5);
   const { fps } = useVideoConfig();
   const opacity = interpolate(
     localFrame,
@@ -44,17 +52,20 @@ function Scene({
   return (
     <AbsoluteFill
       style={{
-        background: palette.deep,
-        color: "#FFF9F3",
+        background,
+        color: foreground,
         fontFamily: "Arial, Helvetica, sans-serif",
         overflow: "hidden",
       }}
     >
-      <AbsoluteFill
+      {!minimal && <AbsoluteFill
         style={{
-          background: `radial-gradient(circle at 78% 24%, ${palette.accent}55, transparent 38%), radial-gradient(circle at 10% 86%, ${palette.accent}28, transparent 38%)`,
+          background: bold
+            ? `linear-gradient(145deg, ${palette.soft}77, transparent 55%)`
+            : `radial-gradient(circle at 78% 24%, ${palette.accent}55, transparent 38%), radial-gradient(circle at 10% 86%, ${palette.accent}28, transparent 38%)`,
         }}
-      />
+      />}
+      {!minimal && <>
       <div
         style={{
           position: "absolute",
@@ -77,6 +88,7 @@ function Scene({
           border: `2px solid ${palette.accent}55`,
         }}
       />
+      </>}
       <div
         style={{
           position: "absolute",
@@ -92,7 +104,7 @@ function Scene({
       <div
         style={{
           position: "absolute",
-          inset: "120px 86px 160px",
+          inset: bold ? "150px 72px 160px" : "120px 86px 160px",
           display: "flex",
           flexDirection: "column",
           opacity,
@@ -107,7 +119,7 @@ function Scene({
             fontSize: 25,
             fontWeight: 700,
             letterSpacing: 6,
-            color: palette.soft,
+            color: smallText,
           }}
         >
           <span style={{ width: 46, height: 3, background: palette.accent }} />
@@ -116,10 +128,10 @@ function Scene({
         <div style={{ marginTop: "auto" }}>
           <div
             style={{
-              fontSize: 118,
+              fontSize: headlineSize,
               lineHeight: 1.04,
               fontWeight: 800,
-              letterSpacing: -7,
+              letterSpacing: bold ? -9 : -7,
               overflowWrap: "anywhere",
             }}
           >
@@ -129,18 +141,18 @@ function Scene({
             style={{
               width: 140,
               height: 8,
-              background: palette.accent,
+              background: bold ? palette.deep : palette.accent,
               borderRadius: 8,
               marginTop: 72,
             }}
           />
           <div
             style={{
-              fontSize: 47,
+              fontSize: detailSize,
               lineHeight: 1.25,
               maxWidth: 800,
               marginTop: 52,
-              color: "#F4E8DF",
+              color: secondary,
             }}
           >
             {scene.detail}
@@ -157,8 +169,8 @@ function Scene({
           <div
             style={{
               padding: "20px 28px",
-              background: palette.accent,
-              color: palette.deep,
+              background: bold ? palette.deep : palette.accent,
+              color: bold ? palette.accent : palette.deep,
               borderRadius: 10,
               fontSize: 27,
               letterSpacing: 4,
@@ -167,7 +179,7 @@ function Scene({
           >
             {scene.emphasis}
           </div>
-          <div style={{ fontSize: 24, letterSpacing: 5, color: palette.soft }}>
+          <div style={{ fontSize: 24, letterSpacing: 5, color: smallText }}>
             {String(sceneIndex + 1).padStart(2, "0")} /{" "}
             {String(story.scenes.length).padStart(2, "0")}
           </div>
@@ -190,7 +202,7 @@ function Scene({
               height: 5,
               flex: item.durationSeconds,
               borderRadius: 5,
-              background: index === sceneIndex ? palette.accent : "#FFFFFF44",
+              background: index === sceneIndex ? (bold ? palette.deep : palette.accent) : (bold || minimal ? `${palette.deep}44` : "#FFFFFF44"),
             }}
           />
         ))}

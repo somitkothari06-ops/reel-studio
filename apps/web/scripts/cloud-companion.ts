@@ -21,6 +21,7 @@ type Job = {
   id: string;
   owner_id: string;
   kind: "generate" | "render";
+  provider: "codex" | "claude";
   brief: string | null;
   story: unknown;
 };
@@ -55,7 +56,8 @@ async function run(job: Job) {
   try {
     if (job.kind === "generate") {
       const output = join(workdir, "story.json");
-      await command(["run", "codex:story", "--", "-", output], job.brief ?? "");
+      const script = job.provider === "claude" ? "claude:story" : "codex:story";
+      await command(["run", script, "--", "-", output], job.brief ?? "");
       const story = storySchema.parse(JSON.parse(await readFile(output, "utf8")));
       const { error } = await supabase
         .from("ai_jobs")

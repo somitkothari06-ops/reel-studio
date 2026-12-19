@@ -15,6 +15,7 @@ export const storySchema = z
     title: z.string().min(1).max(100),
     audience: z.string().min(1).max(100),
     accent: z.enum(["coral", "mint", "violet"]),
+    layout: z.enum(["editorial", "bold", "minimal"]).default("editorial"),
     scenes: z.array(sceneSchema).min(3).max(8),
   })
   .superRefine((story, context) => {
@@ -44,6 +45,7 @@ export const exampleStory: Story = {
   title: "The quiet power of a reset",
   audience: "Creative founders",
   accent: "coral",
+  layout: "editorial",
   scenes: [
     {
       id: "01",

@@ -20,6 +20,12 @@ This document records verified integration behavior and explicit unknowns before
 - The Codex app-server OAuth integration requires token renewal and process restart; a model list is not proof of entitlement. Check for a completed inference turn. Source: https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server
 - On this development machine, `codex-cli 0.163.0` is installed and `codex login status` reports ChatGPT login. A local `codex exec` job completed in an isolated temporary working directory with a read-only sandbox, returned schema-valid JSON, and produced a rendered 24-second Reel. This proves a local generation path, **not** a claim that we can offer the plan to paying customers. Commercial access and pricing terms remain a blocker for public plan onboarding.
 
+## Generated footage with Higgsfield
+
+- A useful future pipeline is Claude/Codex for story and shot prompts, Higgsfield for selected clips, and our renderer/editor for assembly. The user must be able to review and replace each clip before export.
+- Higgsfield's MCP/CLI use a user's website plan credits, while its developer API is a separate prepaid product. The API is the documented route for generation inside a customer-facing product; it uses server-side credentials, asynchronous jobs, and model-specific pricing. A website subscription does not fund API requests. Sources: https://higgsfield.ai/creator-hub/help-center/integrations/what-is-the-higgsfield-api and https://docs.higgsfield.ai/docs/help/faq
+- No Higgsfield key or funded account is available here, so integration and output quality are untested. Do not imply Getripping uses Higgsfield: its public documentation names Claude Code, HeyGen, and ElevenLabs, not Higgsfield. Source: https://docs.getripping.com/security
+
 ## Instagram
 
 - Meta's official API collection documents the Reel flow: serve a compatible MP4/MOV URL, create a `REELS` media container, poll until `FINISHED`, then publish the container. Recommended aspect ratio is 9:16; H.264/HEVC video and AAC audio are supported. Source: https://www.postman.com/meta/instagram/documentation/6yqw8pt/instagram-api

@@ -318,6 +318,30 @@ button {
   color: #aaaab1;
   margin-top: 4px;
 }
+.layout-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 19px;
+}
+.layout-row strong,
+.layout-row span {
+  display: block;
+}
+.layout-row strong { font-size: 11px; }
+.layout-row span { margin-top: 4px; color: #aaaab1; font-size: 10px; }
+.layout-options { display: flex; gap: 5px; }
+.layout-options button {
+  border: 1px solid #e8e7e5;
+  background: #fff;
+  color: #777781;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.layout-options button.selected { border-color: #ef9a8b; background: #fff4ef; color: #5b4543; }
 .swatches {
   display: flex;
   gap: 10px;
@@ -346,9 +370,12 @@ button {
   padding-top: 26px;
   margin-top: 26px;
 }
+.scene-heading-actions { display: flex; align-items: center; gap: 10px; }
+.scene-heading-actions > span { color: #aaaab1; font-size: 10px; }
+.scene-heading-actions .ghost-button { height: 30px; padding: 0 10px; }
 .scene-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
   gap: 8px;
   margin-top: 22px;
 }
@@ -423,6 +450,18 @@ button {
 .fields textarea {
   line-height: 1.4;
 }
+.scene-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+.scene-actions button {
+  border: 1px solid #e8e7e5;
+  border-radius: 6px;
+  background: #fff;
+  color: #56565d;
+  padding: 7px 10px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.scene-actions button.danger-text { color: #a94745; margin-left: auto; }
+.scene-actions button:disabled, .scene-heading-actions button:disabled { opacity: .4; cursor: not-allowed; }
 .field-pair {
   display: grid;
   grid-template-columns: 1fr 120px;
@@ -751,6 +790,8 @@ button {
   }
 }
 @media (max-width: 800px) {
+  .layout-row { align-items: flex-start; flex-direction: column; }
+  .scene-heading-actions { flex-wrap: wrap; justify-content: flex-end; }
   .pair-controls,
   .creation-controls {
     display: grid;

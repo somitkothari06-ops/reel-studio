@@ -4,7 +4,7 @@ An original, early-stage project for creating and publishing Instagram Reels wit
 
 ## Status
 
-Reel Studio is an early-access creation app at [somitkothari06-ops.github.io/reel-studio](https://somitkothari06-ops.github.io/reel-studio/). It supports email/password accounts, private cloud-saved projects, editable scenes, three color palettes, live preview, and JSON export. A local companion uses the customer's installed Codex or Claude Code CLI for storyboard generation and renders a 1080 × 1920 H.264 MP4. The hosted site sends jobs through the customer's private Supabase workspace, so it works over HTTPS without connecting the browser directly to localhost. The Codex path passed a live integration test; the Claude path is implemented but cannot be tested against a paid Claude plan without a login. This is **not yet the complete commercial product**: media uploads, narration, Instagram publishing, analytics, billing, and a signed companion installer are still to build.
+Reel Studio is an early-access creation app at [somitkothari06-ops.github.io/reel-studio](https://somitkothari06-ops.github.io/reel-studio/). It supports email/password accounts, private cloud-saved projects, editable scenes that can be added, duplicated, removed, and reordered, three color palettes, three video layouts, live preview, and JSON export. A local companion uses the customer's installed Codex or Claude Code CLI for storyboard generation and renders a 1080 × 1920 H.264 MP4. The hosted site sends jobs through the customer's private Supabase workspace, so it works over HTTPS without connecting the browser directly to localhost. The Codex path passed a live integration test; the Claude path is implemented but cannot be tested against a paid Claude plan without a login. This is **not yet the complete commercial product**: the videos are silent text animations, and media uploads, narration, Instagram publishing, analytics, billing, and a signed companion installer are still to build.
 
 - [Product and build plan](PLAN.md)
 - [Public product research](PRODUCT_RESEARCH.md)
@@ -50,5 +50,6 @@ The script runs Codex in a temporary directory with a read-only sandbox, validat
 - The browser paired with the local companion, generated a storyboard through Codex, and downloaded a 28-second MP4. The file was probed and a frame inspected.
 - A dedicated Supabase project has private project and job policies, a private render bucket, and a hosted Auth redirect. Two disposable accounts proved project and job isolation.
 - A queued Codex job completed under the development machine's ChatGPT login; a queued render produced a 1.46 MB MP4 in private storage. A second account could not claim that job or download the MP4. Disposable accounts and the test video were removed.
+- Bold and minimal layout variants rendered as H.264 1080 × 1920, 30 fps, and representative frames were visually inspected. They are still text-only templates rather than complete AI-generated videos.
 
 This project is independent and is not affiliated with Ripping, Anthropic, OpenAI, or Meta.

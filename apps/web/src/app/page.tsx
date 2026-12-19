@@ -54,6 +54,57 @@ export default function Home() {
     }));
   }
 
+  function addScene() {
+    if (story.scenes.length >= 8) return;
+    const nextIndex = story.scenes.length;
+    setStory((current) => ({
+      ...current,
+      scenes: [...current.scenes, {
+        id: crypto.randomUUID(),
+        label: "NEW SCENE",
+        headline: "Write a clear headline.",
+        detail: "Add one useful supporting idea.",
+        emphasis: "KEY POINT",
+        durationSeconds: 5,
+      }],
+    }));
+    setActiveScene(nextIndex);
+  }
+
+  function duplicateScene() {
+    if (story.scenes.length >= 8) return;
+    const copy = { ...scene, id: crypto.randomUUID() };
+    setStory((current) => ({
+      ...current,
+      scenes: [
+        ...current.scenes.slice(0, activeScene + 1),
+        copy,
+        ...current.scenes.slice(activeScene + 1),
+      ],
+    }));
+    setActiveScene(activeScene + 1);
+  }
+
+  function removeScene() {
+    if (story.scenes.length <= 3) return;
+    setStory((current) => ({
+      ...current,
+      scenes: current.scenes.filter((_, index) => index !== activeScene),
+    }));
+    setActiveScene(Math.min(activeScene, story.scenes.length - 2));
+  }
+
+  function moveScene(direction: -1 | 1) {
+    const destination = activeScene + direction;
+    if (destination < 0 || destination >= story.scenes.length) return;
+    setStory((current) => {
+      const scenes = [...current.scenes];
+      [scenes[activeScene], scenes[destination]] = [scenes[destination], scenes[activeScene]];
+      return { ...current, scenes };
+    });
+    setActiveScene(destination);
+  }
+
   function exportStory() {
     const file = new Blob([JSON.stringify(story, null, 2)], {
       type: "application/json",
@@ -204,14 +255,25 @@ export default function Home() {
                 ))}
               </div>
             </div>
+            <div className="layout-row" role="group" aria-label="Video layout">
+              <div><strong>Video layout</strong><span>Choose how the message fills the frame</span></div>
+              <div className="layout-options">
+                {(["editorial", "bold", "minimal"] as const).map((layout) => (
+                  <button key={layout} className={story.layout === layout ? "selected" : ""} aria-pressed={story.layout === layout} onClick={() => setStory({ ...story, layout })}>
+                    {layout[0].toUpperCase() + layout.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="panel-title scenes-heading">
               <div>
                 <span className="section-number">02</span>
                 <h2>Scene by scene</h2>
               </div>
-              <span>
-                {story.scenes.length} scenes · {duration / FPS} sec
-              </span>
+              <div className="scene-heading-actions">
+                <span>{story.scenes.length} scenes · {duration / FPS} sec</span>
+                <button className="ghost-button" onClick={addScene} disabled={story.scenes.length >= 8}>+ Add scene</button>
+              </div>
             </div>
             <div className="scene-tabs" role="tablist" aria-label="Scenes">
               {story.scenes.map((item, index) => (
@@ -302,6 +364,12 @@ export default function Home() {
                     />
                   </label>
                 </div>
+              </div>
+              <div className="scene-actions" aria-label="Scene actions">
+                <button onClick={() => moveScene(-1)} disabled={activeScene === 0} aria-label="Move scene earlier">← Earlier</button>
+                <button onClick={() => moveScene(1)} disabled={activeScene === story.scenes.length - 1} aria-label="Move scene later">Later →</button>
+                <button onClick={duplicateScene} disabled={story.scenes.length >= 8}>Duplicate</button>
+                <button className="danger-text" onClick={removeScene} disabled={story.scenes.length <= 3}>Remove</button>
               </div>
             </div>
             {!valid.success && (
