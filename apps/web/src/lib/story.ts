@@ -7,6 +7,9 @@ export const sceneSchema = z.object({
   detail: z.string().min(1).max(180),
   emphasis: z.string().min(1).max(32),
   durationSeconds: z.number().int().min(3).max(8),
+  mediaPath: z.string().max(255).optional(),
+  mediaType: z.enum(["image", "video"]).optional(),
+  mediaName: z.string().max(120).optional(),
 });
 
 export const storySchema = z
@@ -27,6 +30,11 @@ export const storySchema = z
         path: ["scenes"],
       });
     }
+    story.scenes.forEach((scene, index) => {
+      if (scene.mediaPath && !scene.mediaType) {
+        context.addIssue({ code: "custom", message: "Media type is required", path: ["scenes", index, "mediaType"] });
+      }
+    });
   });
 
 export type Story = z.infer<typeof storySchema>;

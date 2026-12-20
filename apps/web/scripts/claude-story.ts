@@ -49,7 +49,13 @@ async function runClaude(brief: string, workdir: string) {
   if (response.subtype !== "success" || response.is_error || !response.structured_output) {
     throw new Error("Claude Code did not return a valid structured story.");
   }
-  return storySchema.parse(response.structured_output);
+  const story = storySchema.parse(response.structured_output);
+  for (const scene of story.scenes) {
+    delete scene.mediaPath;
+    delete scene.mediaType;
+    delete scene.mediaName;
+  }
+  return story;
 }
 
 async function main() {

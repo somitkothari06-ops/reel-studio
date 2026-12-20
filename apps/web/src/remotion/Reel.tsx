@@ -1,10 +1,13 @@
 import React from "react";
 import {
   AbsoluteFill,
+  Img,
   interpolate,
+  Sequence,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { Video } from "@remotion/media";
 import { FPS, type Story } from "../lib/story";
 
 const palettes = {
@@ -17,19 +20,21 @@ function Scene({
   story,
   sceneIndex,
   localFrame,
+  mediaUrl,
 }: {
   story: Story;
   sceneIndex: number;
   localFrame: number;
+  mediaUrl?: string;
 }) {
   const scene = story.scenes[sceneIndex];
   const palette = palettes[story.accent];
   const bold = story.layout === "bold";
   const minimal = story.layout === "minimal";
-  const background = bold ? palette.accent : minimal ? "#F9F6F0" : palette.deep;
-  const foreground = bold || minimal ? palette.deep : "#FFF9F3";
-  const secondary = bold || minimal ? palette.deep : "#F4E8DF";
-  const smallText = bold || minimal ? palette.deep : palette.soft;
+  const background = mediaUrl ? palette.deep : bold ? palette.accent : minimal ? "#F9F6F0" : palette.deep;
+  const foreground = mediaUrl ? "#FFF9F3" : bold || minimal ? palette.deep : "#FFF9F3";
+  const secondary = mediaUrl ? "#FFF9F3" : bold || minimal ? palette.deep : "#F4E8DF";
+  const smallText = mediaUrl ? "#FFF9F3" : bold || minimal ? palette.deep : palette.soft;
   const headlineSize = Math.max(72, (bold ? 132 : 118) - Math.floor(scene.headline.length / 24) * 10);
   const detailSize = Math.max(32, 47 - Math.floor(scene.detail.length / 50) * 5);
   const { fps } = useVideoConfig();
@@ -58,15 +63,25 @@ function Scene({
         overflow: "hidden",
       }}
     >
-      {!minimal && <AbsoluteFill
+      {mediaUrl && (
+        <AbsoluteFill>
+          {scene.mediaType === "video" ? (
+            <Video src={mediaUrl} loop style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          ) : (
+            <Img src={mediaUrl} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          )}
+          <AbsoluteFill style={{ background: "linear-gradient(180deg, #11101866 0%, #11101844 28%, #111018B8 62%, #111018CC 100%)" }} />
+        </AbsoluteFill>
+      )}
+      {!mediaUrl && !minimal && <AbsoluteFill
         style={{
           background: bold
             ? `linear-gradient(145deg, ${palette.soft}77, transparent 55%)`
             : `radial-gradient(circle at 78% 24%, ${palette.accent}55, transparent 38%), radial-gradient(circle at 10% 86%, ${palette.accent}28, transparent 38%)`,
         }}
       />}
-      {!minimal && <>
-      <div
+      {!mediaUrl && !minimal && <>
+      {!mediaUrl && <div
         style={{
           position: "absolute",
           top: -180 + drift,
@@ -76,7 +91,7 @@ function Scene({
           borderRadius: "50%",
           border: `2px solid ${palette.accent}77`,
         }}
-      />
+      />}
       <div
         style={{
           position: "absolute",
@@ -141,7 +156,7 @@ function Scene({
             style={{
               width: 140,
               height: 8,
-              background: bold ? palette.deep : palette.accent,
+              background: bold && !mediaUrl ? palette.deep : palette.accent,
               borderRadius: 8,
               marginTop: 72,
             }}
@@ -169,8 +184,8 @@ function Scene({
           <div
             style={{
               padding: "20px 28px",
-              background: bold ? palette.deep : palette.accent,
-              color: bold ? palette.accent : palette.deep,
+              background: bold && !mediaUrl ? palette.deep : palette.accent,
+              color: bold && !mediaUrl ? palette.accent : palette.deep,
               borderRadius: 10,
               fontSize: 27,
               letterSpacing: 4,
@@ -211,14 +226,16 @@ function Scene({
   );
 }
 
-export function Reel({ story }: { story: Story }) {
+export function Reel({ story, mediaUrls = {} }: { story: Story; mediaUrls?: Record<string, string> }) {
   const frame = useCurrentFrame();
   let start = 0;
   for (let index = 0; index < story.scenes.length; index++) {
     const length = story.scenes[index].durationSeconds * FPS;
     if (frame < start + length)
       return (
-        <Scene story={story} sceneIndex={index} localFrame={frame - start} />
+        <Sequence from={start} durationInFrames={length}>
+          <Scene story={story} sceneIndex={index} localFrame={frame - start} mediaUrl={mediaUrls[story.scenes[index].id]} />
+        </Sequence>
       );
     start += length;
   }

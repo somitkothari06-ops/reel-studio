@@ -462,6 +462,31 @@ button {
 }
 .scene-actions button.danger-text { color: #a94745; margin-left: auto; }
 .scene-actions button:disabled, .scene-heading-actions button:disabled { opacity: .4; cursor: not-allowed; }
+.scene-media {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid #ebe9e7;
+  margin-top: 20px;
+  padding-top: 19px;
+}
+.scene-media strong, .scene-media span { display: block; }
+.scene-media strong { font-size: 11px; }
+.scene-media span, .scene-media small { color: #92929b; font-size: 10px; margin-top: 5px; }
+.scene-media-actions { display: flex; align-items: center; gap: 8px; }
+.media-upload, .scene-media-actions button {
+  position: relative;
+  border: 1px solid #e8e7e5;
+  border-radius: 6px;
+  background: #fff;
+  color: #56565d;
+  padding: 8px 11px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+}
+.media-upload:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+.media-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
 .field-pair {
   display: grid;
   grid-template-columns: 1fr 120px;

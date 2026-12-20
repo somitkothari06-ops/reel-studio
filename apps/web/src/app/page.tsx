@@ -10,6 +10,7 @@ import {
   type Story,
 } from "@/lib/story";
 import { Reel } from "@/remotion/Reel";
+import { supabase } from "@/lib/supabase";
 import { CloudProjects } from "./CloudProjects";
 import { CompanionControls } from "./CompanionControls";
 
@@ -20,6 +21,39 @@ export default function Home() {
   const [activeScene, setActiveScene] = useState(0);
   const [notice, setNotice] = useState("");
   const [hydrated, setHydrated] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({});
+  const [uploading, setUploading] = useState(false);
+  const [mediaMessage, setMediaMessage] = useState("");
+  const mediaKey = JSON.stringify(story.scenes.map(({ id, mediaPath }) => [id, mediaPath ?? ""]));
+
+  useEffect(() => {
+    if (!supabase) return;
+    const client = supabase;
+    void client.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      setUserId(session?.user.id ?? null);
+      if (!session) setMediaUrls({});
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!supabase || !userId) return;
+    const client = supabase;
+    let cancelled = false;
+    const entries = JSON.parse(mediaKey) as [string, string][];
+    void Promise.all(entries.filter(([, path]) => path).map(async ([id, path]) => {
+      const { data, error } = await client.storage.from("media").createSignedUrl(path, 3600);
+      if (error) throw error;
+      return [id, data.signedUrl] as const;
+    })).then((signed) => {
+      if (!cancelled) setMediaUrls(Object.fromEntries(signed));
+    }).catch((error: unknown) => {
+      if (!cancelled) setMediaMessage(error instanceof Error ? error.message : "Could not load scene media.");
+    });
+    return () => { cancelled = true; };
+  }, [mediaKey, userId]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -103,6 +137,42 @@ export default function Home() {
       return { ...current, scenes };
     });
     setActiveScene(destination);
+  }
+
+  async function attachMedia(file: File) {
+    if (!supabase || !userId) { setMediaMessage("Sign in above to upload scene media."); return; }
+    const formats: Record<string, { type: "image" | "video"; extension: string }> = {
+      "image/jpeg": { type: "image", extension: "jpg" },
+      "image/png": { type: "image", extension: "png" },
+      "image/webp": { type: "image", extension: "webp" },
+      "video/mp4": { type: "video", extension: "mp4" },
+    };
+    const format = formats[file.type];
+    if (!format || file.size > 50 * 1024 * 1024) {
+      setMediaMessage("Choose a JPG, PNG, WebP, or MP4 under 50 MB.");
+      return;
+    }
+    setUploading(true);
+    setMediaMessage("Uploading media…");
+    const targetSceneId = scene.id;
+    const path = `${userId}/${crypto.randomUUID()}.${format.extension}`;
+    const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
+    setUploading(false);
+    if (error) { setMediaMessage(error.message); return; }
+    setStory((current) => ({ ...current, scenes: current.scenes.map((item) =>
+      item.id === targetSceneId ? { ...item, mediaPath: path, mediaType: format.type, mediaName: file.name.slice(0, 120) } : item,
+    ) }));
+    setMediaMessage("Media attached to this scene. Preview and render will use it.");
+  }
+
+  function clearMedia() {
+    setStory((current) => ({ ...current, scenes: current.scenes.map((item) => {
+      if (item.id !== scene.id) return item;
+      const { mediaPath: _path, mediaType: _type, mediaName: _name, ...rest } = item;
+      void _path; void _type; void _name;
+      return rest;
+    }) }));
+    setMediaMessage("Media removed from this scene.");
   }
 
   function exportStory() {
@@ -371,6 +441,21 @@ export default function Home() {
                 <button onClick={duplicateScene} disabled={story.scenes.length >= 8}>Duplicate</button>
                 <button className="danger-text" onClick={removeScene} disabled={story.scenes.length <= 3}>Remove</button>
               </div>
+              <div className="scene-media">
+                <div><strong>Scene footage or image</strong><span>{scene.mediaName ?? "Add a visual behind the text. MP4, JPG, PNG, or WebP."}</span></div>
+                <div className="scene-media-actions">
+                  <label className="media-upload">{uploading ? "Uploading…" : scene.mediaPath ? "Replace media" : "Add media"}
+                    <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4" disabled={!userId || uploading} onChange={(event) => {
+                      const file = event.currentTarget.files?.[0];
+                      event.currentTarget.value = "";
+                      if (file) void attachMedia(file);
+                    }} />
+                  </label>
+                  {scene.mediaPath && <button onClick={clearMedia}>Remove media</button>}
+                </div>
+                {!userId && <small>Sign in to add media.</small>}
+                {mediaMessage && <small role="status">{mediaMessage}</small>}
+              </div>
             </div>
             {!valid.success && (
               <p className="validation">
@@ -391,7 +476,7 @@ export default function Home() {
                 {hydrated && (
                   <Player
                     component={Reel}
-                    inputProps={{ story }}
+                    inputProps={{ story, mediaUrls }}
                     compositionWidth={1080}
                     compositionHeight={1920}
                     fps={FPS}

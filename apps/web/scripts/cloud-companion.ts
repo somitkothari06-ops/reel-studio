@@ -68,8 +68,18 @@ async function run(job: Job) {
       const story = storySchema.parse(job.story);
       const inputFile = join(workdir, "story.json");
       const output = join(workdir, "reel.mp4");
+      const mediaUrlsFile = join(workdir, "media-urls.json");
       await writeFile(inputFile, JSON.stringify(story));
-      await command(["run", "render", "--", inputFile, output]);
+      const mediaUrls: Record<string, string> = {};
+      for (const scene of story.scenes) {
+        if (!scene.mediaPath) continue;
+        if (!scene.mediaPath.startsWith(`${job.owner_id}/`)) throw new Error("Scene media does not belong to this account.");
+        const { data, error } = await supabase.storage.from("media").createSignedUrl(scene.mediaPath, 3600);
+        if (error) throw error;
+        mediaUrls[scene.id] = data.signedUrl;
+      }
+      await writeFile(mediaUrlsFile, JSON.stringify(mediaUrls));
+      await command(["run", "render", "--", inputFile, output, mediaUrlsFile]);
       const path = `${job.owner_id}/${job.id}.mp4`;
       const video = await readFile(output);
       const { error: uploadError } = await supabase.storage

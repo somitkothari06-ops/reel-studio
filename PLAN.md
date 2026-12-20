@@ -55,6 +55,8 @@ The product must display an availability/cost label per connection. An unsupport
 
 ## Delivery sequence and gates
 
+**Current build priority (December 19):** Improve the core Reel before expanding provider connections. Scene editing, layouts, and private image/MP4 attachments are in place. Next: narration, timed captions, audio controls, clip trimming, output review, and a usable media library. Claude paid-plan testing, Higgsfield, Instagram, and billing remain release work, but they do not block core editor improvements. The numbered sections below describe all release gates rather than the order of the next commits.
+
 ### 0. Claude and Codex paid-plan proof
 
 - Define the customer, initial use case, and pricing hypothesis.

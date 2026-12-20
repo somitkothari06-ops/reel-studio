@@ -72,6 +72,11 @@ async function runCodex(brief: string, workdir: string): Promise<void> {
   const parsed = storySchema.parse(
     JSON.parse(await readFile(resultFile, "utf8")),
   );
+  for (const scene of parsed.scenes) {
+    delete scene.mediaPath;
+    delete scene.mediaType;
+    delete scene.mediaName;
+  }
   await writeFile(
     join(workdir, "validated.json"),
     JSON.stringify(parsed, null, 2),
